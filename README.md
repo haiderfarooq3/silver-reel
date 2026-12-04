@@ -8,6 +8,8 @@ It's a free Claude Code skill. No paid APIs, no API keys, no stock footage, no a
 
 Demo (49 s, made with this skill from `examples/langley`): "The flying machine that crashed 9 days before the Wrights", https://youtube.com/shorts/hj91BOUdxQ8 (public from December 8, 2026)
 
+Write-up: [silver-reel: a free Claude Code skill that makes old newsreel videos in code](https://haiderfarooq.dev/blog/silver-reel-newsreel-videos-in-code). How the film look is made, what broke on the way, and what it still can't do.
+
 A 12 second clip is in [docs/demo.mp4](docs/demo.mp4).
 
 ## What you get
@@ -76,7 +78,7 @@ scenes.nine = (S) => { // "Nine days later, two bicycle makers flew in North Car
 
 The print is one line in `piece.json`: `"film": { "stock": "sepia", "dust": 0.9 }`.
 
-See [SKILL.md](SKILL.md) for the full kit and [examples/langley/](examples/langley/) for a complete 19-shot story with its own models (a tandem-wing aerodrome, a houseboat with a catapult, the 1903 Flyer, dunes, a splash) and a claim-by-claim source list.
+See [SKILL.md](SKILL.md) for the full kit and [examples/langley/](examples/langley/) for a complete 19-shot story (9:16 and 16:9) with its own models (a tandem-wing aerodrome, a houseboat with a catapult, the 1903 Flyer, dunes, a splash) and a claim-by-claim source list.
 
 ## Tested on
 

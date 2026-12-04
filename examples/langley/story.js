@@ -151,7 +151,7 @@ scenes.mortar = (S) => { // "A reporter said it went in like a handful of mortar
 // ---------- paper: the editorial ----------
 scenes.paper = (S) => { // "The New York Times guessed real flight was 1 to 10 million years away."
   S.paper({ masthead: 'THE DAILY REPORT', date: 'NEW YORK, FRIDAY, OCTOBER 9, 1903', head: 'FLYING MACHINES WHICH DO NOT FLY', deck: 'An editorial', at: 0.9 });
-  S.callout('1 TO 10 MILLION YEARS', { at: 'million', y: 0.6, x: 0.455, size: 0.08 });
+  S.callout('1 TO 10 MILLION YEARS', S.wide ? { at: 'million', y: 0.76, size: 0.065 } : { at: 'million', y: 0.6, x: 0.455, size: 0.08 });
 };
 
 // ---------- second: December 8, the collapse ----------
@@ -215,7 +215,7 @@ scenes.rescue_b = (S) => { // "Langley was mocked and never tried again."
 // ---------- nine: the map, Washington to Kitty Hawk ----------
 scenes.nine = (S) => { // "Nine days later, two bicycle makers flew in North Carolina."
   S.map({ region: [0.08, 0.2, 0.84, 0.66], bbox: [-79.6, 34.6, -74.6, 39.6], rivers: ['Potomac'], routes: [{ path: [[-77.03, 38.88], [-76.6, 37.6], [-76.1, 36.6], [-75.67, 36.02]], from: 'later', to: 'flew' }], pins: [{ at: [-77.03, 38.88], label: 'WASHINGTON', when: 0.2 }, { at: [-75.67, 36.02], label: 'KITTY HAWK', when: 'North' }] });
-  S.callout('9 DAYS LATER', { at: 'Nine', y: 0.12, size: 0.1 });
+  S.callout('9 DAYS LATER', { at: 'Nine', y: S.wide ? 0.135 : 0.12, size: 0.1 });
   S.iris({ in: 0.45 });
 };
 
