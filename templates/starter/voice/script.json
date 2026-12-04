@@ -1,0 +1,1 @@
+{ "lead": 0.25, "tail": 1.2, "lines": [ { "id": "open", "text": "Spring, 1910. A small town by the sea.", "say": "Spring, nineteen ten. A small town by the sea.", "after": 0.3 }, { "id": "news", "text": "A man in a bowler hat walks down to the harbour.", "after": 0.25 }, { "id": "paper", "text": "By morning, the whole town is talking.", "after": 0.25 } ] }

@@ -1,0 +1,77 @@
+{
+ "lead": 0.25,
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Nine days before the Wright brothers flew, the Army's flying machine fell into a river.",
+   "after": 0.3,
+   "file": "hook.wav"
+  },
+  {
+   "id": "grant",
+   "text": "Samuel Langley, head of the Smithsonian, built it with a $50,000 grant.",
+   "say": "Samuel Langley, head of the Smithsonian, built it with a fifty thousand dollar grant.",
+   "after": 0.25,
+   "file": "grant.wav"
+  },
+  {
+   "id": "boat",
+   "text": "It launched by catapult from a houseboat on the Potomac.",
+   "after": 0.25,
+   "file": "boat.wav"
+  },
+  {
+   "id": "first",
+   "text": "On the first try, in October 1903, it plunged into the river.",
+   "say": "On the first try, in October nineteen oh three, it plunged into the river.",
+   "after": 0.25,
+   "file": "first.wav"
+  },
+  {
+   "id": "mortar",
+   "text": "A reporter said it went in like a handful of mortar.",
+   "after": 0.3,
+   "file": "mortar.wav"
+  },
+  {
+   "id": "paper",
+   "text": "The New York Times guessed real flight was 1 to 10 million years away.",
+   "say": "The New York Times guessed real flight was one to ten million years away.",
+   "after": 0.3,
+   "file": "paper.wav"
+  },
+  {
+   "id": "second",
+   "text": "On December 8, it broke apart and trapped its pilot in icy water.",
+   "say": "On December eighth, it broke apart and trapped its pilot in icy water.",
+   "after": 0.25,
+   "file": "second.wav"
+  },
+  {
+   "id": "rescue",
+   "text": "Charles Manly was pulled out safe. Langley was mocked and never tried again.",
+   "after": 0.35,
+   "file": "rescue.wav"
+  },
+  {
+   "id": "nine",
+   "text": "Nine days later, two bicycle makers flew in North Carolina.",
+   "after": 0.25,
+   "file": "nine.wav"
+  },
+  {
+   "id": "flyer",
+   "text": "Their plane cost under $1,000. It flew for 12 seconds.",
+   "say": "Their plane cost under a thousand dollars. It flew for twelve seconds.",
+   "after": 0.3,
+   "file": "flyer.wav"
+  },
+  {
+   "id": "payoff",
+   "text": "The Times had guessed millions of years. It took 69 days.",
+   "say": "The Times had guessed millions of years. It took sixty-nine days.",
+   "file": "payoff.wav"
+  }
+ ]
+}
