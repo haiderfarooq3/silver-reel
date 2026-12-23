@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // silver-reel: old newsreel videos drawn in code (silver print, grain, flicker, title cards, typewriter subtitles).
-// Free and local (three.js, Kokoro, whisper.cpp, Chromium, ffmpeg).
+// Free and local (three.js, Phonon or Kokoro, whisper.cpp, Chromium, ffmpeg).
 //   silver-reel doctor                                   check every dependency, print the fix for anything missing
 //   silver-reel new <piece-dir> [--from langley]       copy the starter (or an example) into <piece-dir>
-//   silver-reel voice <piece> [--voice am_michael] [--speed 1.15] [--only id1,id2]
-//                                                      one Kokoro take per script line -> voice.wav + word times (whisper.cpp)
+//   silver-reel voice <piece> [--voice Sterling] [--speed 1.15] [--only id1,id2] [--seed 1] [--engine kokoro]
+//                                                      one take per script line (Phonon) -> voice.wav + word times (whisper.cpp); voice --setup installs Phonon
 //   silver-reel still <piece> <t1,t2,..|shots> <out.png> [--format 9:16|16:9] [--scale 0.3] [--cols 7]
 //   silver-reel check <piece> [--format F]               captions/callouts inside the safe zone, no overlaps, deterministic frames
 //   silver-reel export <piece> [out.mp4] [--format F] [--workers 3]
@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { speak, setup, voiceDoctor } from '../tools/narrator.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T = path.join(SKILL, 'tools'), HOME = os.homedir(), WIN = process.platform === 'win32';
@@ -47,8 +48,10 @@ switch (cmd) {
     line(exists(path.join(SKILL, 'node_modules', 'three', 'build', 'three.module.js')), 'three.js (skill)', `cd "${SKILL}" && npm install`);
     line(spawnSync(WHISPER_CLI, ['-h'], { stdio: 'ignore' }).status === 0, `whisper-cli (${WHISPER_CLI})`, 'build whisper.cpp or download a release; put whisper-cli on PATH or set WHISPER_CLI');
     line(exists(WHISPER_MODEL), `whisper model (${WHISPER_MODEL})`, 'download ggml-base.en.bin from huggingface.co/ggerganov/whisper.cpp into ~/.cache/whisper/');
-    line(pyOK(KOKORO_PY), `kokoro python (${KOKORO_PY})`, 'pip install kokoro-onnx soundfile (or set KOKORO_PY to a python that has them)');
-    line(exists(path.join(KOKORO_DIR, 'models', 'kokoro-v1.0.onnx')) && exists(path.join(KOKORO_DIR, 'voices', 'voices-v1.0.bin')), `kokoro model files (${KOKORO_DIR})`, 'download kokoro-v1.0.onnx and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases into <KOKORO_DIR>/models and <KOKORO_DIR>/voices');
+    if (!voiceDoctor({ cli: fileURLToPath(import.meta.url), kokoroPy: KOKORO_PY, kokoro: [
+      [pyOK(KOKORO_PY), `kokoro python (${KOKORO_PY})`, 'pip install kokoro-onnx soundfile (or set KOKORO_PY to a python that has them)'],
+      [exists(path.join(KOKORO_DIR, 'models', 'kokoro-v1.0.onnx')) && exists(path.join(KOKORO_DIR, 'voices', 'voices-v1.0.bin')), `kokoro model files (${KOKORO_DIR})`, 'download kokoro-v1.0.onnx and voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases into <KOKORO_DIR>/models and <KOKORO_DIR>/voices'],
+    ] })) ok = false;
     if (pw && exists(pw.chromium.executablePath())) {
       const args = WIN ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=vulkan', '--enable-features=Vulkan', '--enable-gpu', '--ignore-gpu-blocklist'];
       const b = await pw.chromium.launch({ args }); const p = await b.newPage();
@@ -67,9 +70,9 @@ switch (cmd) {
     console.log(`new piece: ${dest} (from ${path.relative(SKILL, from)}). Next: edit voice/script.json, then: silver-reel voice ${rest[0]}`); break;
   }
   case 'voice': {
-    const piece = rest[0]; if (!piece) { console.error('usage: silver-reel voice <piece> [--voice am_michael] [--speed 1.15] [--only ids]'); process.exit(2); }
-    const kargs = [path.join(T, 'kokoro_lines.py'), piece, '--voice', opt('voice', 'am_michael'), '--speed', opt('speed', '1.15'), ...(opt('only') ? ['--only', opt('only')] : [])];
-    if (run(KOKORO_PY, ['-u', ...kargs])) process.exit(1);
+    if (rest.includes('--setup')) process.exit(setup(KOKORO_PY));
+    const piece = rest[0]; if (!piece) { console.error('usage: silver-reel voice <piece> [--voice Sterling] [--speed 1.15] [--only ids] [--engine kokoro], or silver-reel voice --setup'); process.exit(2); }
+    if (speak({ piece, opt, cli: fileURLToPath(import.meta.url), kokoroPy: KOKORO_PY, kokoroEnv: env, phonon: { voice: 'Sterling', speed: 1.15 }, kokoro: { voice: 'am_michael', speed: 1.15 } })) process.exit(1);
     if (node('voice.mjs', [piece])) process.exit(1);
     process.exit(node('align.mjs', [piece]));
   }

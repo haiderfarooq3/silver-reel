@@ -1,6 +1,6 @@
 ---
 name: "silver-reel"
-description: "Make a narrated video in the style of an old cinema newsreel: black-and-white silver print with film grain, dust, scratches, lamp flicker and gate weave, art deco title cards, a spinning newspaper headline, animated maps, an iris in and out, typewriter subtitles on a paper strip and an announcer-style voice over a code-made march. Free and local: three.js sets rendered in headless Chromium, Kokoro voice, whisper.cpp word timing, ffmpeg. 9:16 and 16:9 from the same piece. Use when the user asks for a newsreel-style video, an old film look, a 1900s-1950s history short, a 'breaking news from 1903' story, or this silver-reel style."
+description: "Make a narrated video in the style of an old cinema newsreel: black-and-white silver print with film grain, dust, scratches, lamp flicker and gate weave, art deco title cards, a spinning newspaper headline, animated maps, an iris in and out, typewriter subtitles on a paper strip and an announcer-style voice over a code-made march. Free and local: three.js sets rendered in headless Chromium, Phonon or Kokoro voice, whisper.cpp word timing, ffmpeg. 9:16 and 16:9 from the same piece. Use when the user asks for a newsreel-style video, an old film look, a 1900s-1950s history short, a 'breaking news from 1903' story, or this silver-reel style."
 argument-hint: "[topic or story] [9:16 | 16:9]"
 ---
 
@@ -11,19 +11,22 @@ You make 30-90 s Shorts and 3-4 minute videos that look like a newsreel shown in
 Everything runs through `bin/silver-reel.mjs` in this skill folder. Call it `SR="node <this skill dir>/bin/silver-reel.mjs"`. Pieces live in the user's project, e.g. `<project>/pieces/<name>/`.
 
 ## 0. Setup check
-`$SR doctor` checks Node, ffmpeg, Playwright + Chromium, three.js, whisper-cli + model, Kokoro (Python + model files) and whether WebGL runs on the GPU. It prints the fix for anything missing. On Windows set `KOKORO_PY` to a Python that has `kokoro-onnx` and `soundfile` if `python` on PATH doesn't.
+`$SR doctor` checks Node, ffmpeg, Playwright + Chromium, three.js, whisper-cli + model, the narrator and whether WebGL runs on the GPU. It prints the fix for anything missing. No Phonon yet? `$SR voice --setup` installs it once (free, Python 3.9 or newer). The older Kokoro voices are optional: set `KOKORO_PY` to a Python that has `kokoro-onnx` and `soundfile` if `python` on PATH doesn't.
 
 ## 1. Script (facts first)
 - 10-14 lines for a 45-60 s Short (about 3 words a second), 30-45 lines for a 3-4 minute video. Keep lines short: the subtitles show 1-4 words at a time.
 - Newsreel voice: short, confident sentences, dates and places up front ("December 8, 1903. The Potomac River."). A hook with a date or number in line one, a payoff in the last line.
 - Check every claim against two reliable sources (an encyclopedia plus a museum, archive, park service, university or major publication). Keep the source list for the description. When sources disagree, cut the claim or use the safer number. Quote old headlines only when a source gives the exact words.
-- Numbers: write digits in `text` (they show in the subtitles) and the spoken form in `say` when Kokoro would misread them: `{ "id": "grant", "text": "The Army put up $50,000.", "say": "The Army put up fifty thousand dollars." }`.
+- Numbers: write digits in `text` (they show in the subtitles) and the spoken form in `say` when the narrator would misread them: `{ "id": "grant", "text": "The Army put up $50,000.", "say": "The Army put up fifty thousand dollars." }`.
 - A line id can't be `voice`. Put the script in `voice/script.json`: `{ "lead": 0.25, "tail": 1.2, "lines": [{ "id": "hook", "text": "...", "after": 0.25 }] }`.
 
 ## 2. Voice + timing
-`$SR new <project>/pieces/<name>` copies the starter (`--from langley` copies the full worked example). Edit the script, then `$SR voice <piece> [--voice am_michael] [--speed 1.15]`.
-- Kokoro writes one take per line, `voice.mjs` joins them, `align.mjs` times every word with whisper.cpp, one line at a time.
+`$SR new <project>/pieces/<name>` copies the starter (`--from langley` copies the full worked example). Edit the script, then `$SR voice <piece> [--voice Sterling] [--speed 1.15]`.
+- The narrator writes one take per line, `voice.mjs` joins them, `align.mjs` times every word with whisper.cpp, one line at a time.
 - Read the `align: N/M words heard` line (aim for 90%+) and the heard text. Reword anything misheard and redo just those lines with `--only id1,id2`.
+- **The narrator** is Phonon, a small voice model that runs on the CPU and reads English only. The default here is `Sterling` at speed 1.15: a showman, the closest one to a newsreel announcer. Others: `Miles` (drops low and comes back up: stories, twists, how things work), `Preston` (low, steady, clear: facts, numbers, news, documentary), `Juniper` (a warm woman's voice: gentle and personal stories), `Micah` (bright and quick: light, funny videos). Pick one with `--voice`, or put `"voice": "Juniper"` at the top of script.json; a line can have its own `"voice"` and `"speed"`.
+- **One line again:** `--only id1` keeps the voice of the lines around it, and `--seed 2` gives another reading. Put `"seed": 2` on that line in script.json to keep that reading when the whole script is read again.
+- **Kokoro** still reads when a script or `--voice` names a Kokoro voice (`am_michael`, `af_heart`, `bm_george` ...), with `--engine kokoro`, when a line isn't in English (Kokoro then reads it with English sounds), and when Phonon isn't installed.
 - The export gives the voice a 1940s optical-sound colour (band-limited, a little presence and room). `"voiceFx": false` in piece.json turns it off; a string replaces the ffmpeg filter chain.
 
 ## 3. Scenes

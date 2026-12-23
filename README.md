@@ -2,7 +2,7 @@
 
 Narrated videos that look like an old cinema newsreel, drawn entirely in code. A black-and-white silver print with grain, dust, scratches, lamp flicker and gate weave. Art deco title cards, a newspaper that spins in with the headline, maps where the route draws itself, an iris that opens and closes, and subtitles that type themselves onto a strip of telegram paper while the announcer speaks over a march.
 
-It's a free Claude Code skill. No paid APIs, no API keys, no stock footage, no archive film. Everything runs on your own computer: three.js builds each shot, headless Chromium renders it and runs the film pass, Kokoro speaks the script, whisper.cpp times every word, and ffmpeg makes the MP4.
+It's a free Claude Code skill. No paid APIs, no API keys, no stock footage, no archive film. Everything runs on your own computer: three.js builds each shot, headless Chromium renders it and runs the film pass, Phonon (a small voice model) speaks the script, whisper.cpp times every word, and ffmpeg makes the MP4.
 
 ![19 shots from the example](docs/strip.jpg)
 
@@ -29,14 +29,14 @@ git clone https://github.com/haiderfarooq3/silver-reel ~/.claude/skills/silver-r
 cd ~/.claude/skills/silver-reel
 npm install
 npx playwright install chromium
-pip install kokoro-onnx soundfile
+node bin/silver-reel.mjs voice --setup
 ```
 
-Then get the model files:
+The last line installs the narrator, Phonon, once (free, about 100 MB with its model; it needs Python 3.9 or newer). Then get:
 
-- Kokoro: `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases) into `~/.cache/kokoro/models/` and `~/.cache/kokoro/voices/` (or set `KOKORO_DIR`)
 - whisper.cpp: `whisper-cli` on your PATH (or `WHISPER_CLI`) and `ggml-base.en.bin` in `~/.cache/whisper/` (or `WHISPER_MODEL`)
 - ffmpeg on your PATH
+- Optional, for the older Kokoro voices and lines that aren't in English: `pip install kokoro-onnx soundfile`, and `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases) into `~/.cache/kokoro/models/` and `~/.cache/kokoro/voices/` (or set `KOKORO_DIR`)
 
 Check it all with:
 
@@ -52,7 +52,7 @@ In Claude Code, ask for it: "make a silver-reel short about the first transatlan
 SR="node ~/.claude/skills/silver-reel/bin/silver-reel.mjs"
 $SR new pieces/marconi                    # copies a 3-shot starter (or --from langley for the full example)
 # edit pieces/marconi/voice/script.json, then:
-$SR voice pieces/marconi                  # Kokoro voice + whisper.cpp word times
+$SR voice pieces/marconi                  # Phonon voice + whisper.cpp word times
 # write pieces/marconi/story.js (one scene per line), then:
 $SR still pieces/marconi shots sheet.png --scale 0.2 --cols 7
 $SR check pieces/marconi
@@ -80,11 +80,23 @@ The print is one line in `piece.json`: `"film": { "stock": "sepia", "dust": 0.9 
 
 See [SKILL.md](SKILL.md) for the full kit and [examples/langley/](examples/langley/) for a complete 19-shot story (9:16 and 16:9) with its own models (a tandem-wing aerodrome, a houseboat with a catapult, the 1903 Flyer, dunes, a splash) and a claim-by-claim source list.
 
+## The voice
+
+The narrator is [Phonon](https://huggingface.co/gradium/phonon-31m-en), a small open voice model that runs on your own CPU. It reads English only. The model and its voices are Apache 2.0, so you can use them in paid work too.
+
+- `Miles`: drops low and comes back up. For stories, twists, how things work
+- `Preston`: low, steady, clear. For facts, numbers, news, documentary
+- `Juniper`: a warm woman's voice. For gentle and personal stories
+- `Sterling` (the default here): a showman. For old newsreels, ads
+- `Micah`: bright and quick. For light, funny videos
+
+Pick one with `--voice Preston`, or put `"voice": "Preston"` at the top of `voice/script.json`. The older Kokoro voices still work: name one (`--voice am_michael`) or add `--engine kokoro`. A script that already names a Kokoro voice keeps it. A line that isn't in English goes to Kokoro too, which reads it with English sounds.
+
 ## Tested on
 
 - Windows 11, Intel Iris Xe, Node 26: about 35 ms a frame on the GPU (ANGLE/D3D11) including the film pass. A 49 s Short exports in about 75 seconds.
 - macOS: Chromium uses Metal. Headless WebGL may fall back to software rendering, which is correct but slower. `doctor` tells you which one you got.
-- On Windows, if `python` doesn't have kokoro-onnx, point `KOKORO_PY` at one that does.
+- For the Kokoro voices on Windows: if `python` doesn't have kokoro-onnx, point `KOKORO_PY` at one that does.
 
 ## License
 
